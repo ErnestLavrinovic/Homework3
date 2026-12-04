@@ -1,4 +1,4 @@
-import { View, FlatList, Pressable, Text } from 'react-native';
+﻿import { View, FlatList, Pressable, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { styles } from '../styles/styles';
@@ -6,6 +6,7 @@ import { sampleAds } from '../data/ads';
 import AdCard from '../components/AdCard';
 import { useState } from 'react';
 import type { AdCategory } from '../types/Ad';
+import { useTheme } from '../contexts/ThemeContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Ads'>;
 
@@ -25,8 +26,9 @@ export default function AdsScreen({ navigation }: Props) {
             { value: 'chairs', label: 'Kėdės' },
             { value: 'cabinets', label: 'Spintos' },
         ];
+    const { colors } = useTheme();
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.filterRow}>
                 {categoryFilters.map(category => (
                     <Pressable
@@ -34,15 +36,21 @@ export default function AdsScreen({ navigation }: Props) {
                         onPress={() => setSelectedCategory(category.value)}
                         style={[
                             styles.filterButton,
-                            selectedCategory === category.value &&
-                            styles.filterButtonActive,
+                            {
+                                backgroundColor: selectedCategory === category.value
+                                    ? colors.primary
+                                    : colors.badge,
+                            },
                         ]}
                     >
                         <Text
                             style={[
                                 styles.filterText,
-                                selectedCategory === category.value &&
-                                styles.filterTextActive,
+                                {
+                                    color: selectedCategory === category.value
+                                        ? colors.background
+                                        : colors.text,
+                                },
                             ]}
                         >
                             {category.label}
@@ -52,6 +60,11 @@ export default function AdsScreen({ navigation }: Props) {
             </View>
             <FlatList
                 data={filteredAds}
+                ListEmptyComponent={
+                    <Text style={{ color: colors.secondaryText }}>
+                        Šioje kategorijoje skelbimų nėra.
+                    </Text>
+                }
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <AdCard

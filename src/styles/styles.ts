@@ -148,6 +148,13 @@ export const styles = StyleSheet.create({
     filterTextActive: {
         color: '#fff',
     },
+    themeRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 20,
+        marginTop: 20,
+    },
 });
 
 
