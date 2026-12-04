@@ -1,20 +1,26 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AdsScreen from './src/screens/AdsScreen';
+import AdDetailsScreen from './src/screens/AdDetailsScreen';
+import type { RootStackParamList } from './src/types/navigation';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+    return (
+        <NavigationContainer>
+            <Stack.Navigator initialRouteName="Ads">
+                <Stack.Screen
+                    name="Ads"
+                    component={AdsScreen}
+                    options={{ title: 'Baldų turgelis' }}
+                />
+                <Stack.Screen
+                    name="AdDetails"
+                    component={AdDetailsScreen}
+                    options={{ title: 'Skelbimas' }}
+                />
+            </Stack.Navigator>
+        </NavigationContainer>
+    );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
