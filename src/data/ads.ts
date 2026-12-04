@@ -8,9 +8,9 @@ export const sampleAds: Ad[] = [
         price: 120,
         category: 'tables',
         images: [
-            require('../../assets/oak-dining-table-1.jpg'),
-            require('../../assets/oak-dining-table-2.jpg'),
-            require('../../assets/oak-dining-table-3.jpg'),
+            require('../../assets/oak-dining-table-1.png'),
+            require('../../assets/oak-dining-table-2.png'),
+            require('../../assets/oak-dining-table-3.png'),
         ],
         authorId: 'demo-user',
     },
