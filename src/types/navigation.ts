@@ -5,5 +5,5 @@ export type RootStackParamList = {
 
 export type DrawerParamList = {
     Listings: undefined;
+    Login: undefined;
 };
-

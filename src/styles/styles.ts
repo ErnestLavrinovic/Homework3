@@ -155,6 +155,33 @@ export const styles = StyleSheet.create({
         paddingHorizontal: 20,
         marginTop: 20,
     },
+    authInput: {
+        borderWidth: 1,
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 14,
+        fontSize: 16,
+        marginBottom: 14,
+    },
+    authError: {
+        color: '#D9534F',
+        fontSize: 14,
+        marginBottom: 14,
+    },
+    authButton: {
+        minHeight: 50,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 14,
+    },
+    authButtonDisabled: {
+        opacity: 0.6,
+    },
+    authButtonText: {
+        fontSize: 16,
+        fontWeight: '700',
+    },
 });
 
 

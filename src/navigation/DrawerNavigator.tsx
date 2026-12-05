@@ -3,6 +3,7 @@ import AdsNavigator from './AdsNavigator';
 import type { DrawerParamList } from '../types/navigation';
 import { useTheme } from '../contexts/ThemeContext';
 import SideMenu from '../components/SideMenu';
+import LoginScreen from '../screens/LoginScreen';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
@@ -24,6 +25,13 @@ export default function DrawerNavigator() {
                 options={{
                     title: 'Visi skelbimai',
                     headerShown: false,
+                }}
+            />
+            <Drawer.Screen
+                name="Login"
+                component={LoginScreen}
+                options={{
+                    title: 'Prisijungti',
                 }}
             />
         </Drawer.Navigator>
