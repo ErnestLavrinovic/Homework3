@@ -182,6 +182,20 @@ export const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '700',
     },
+    authLink: {
+        alignItems: 'center',
+        paddingVertical: 16,
+    },
+    menuUser: {
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        gap: 4,
+    },
+    logoutButton: {
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        marginTop: 16,
+    },
 });
 
 

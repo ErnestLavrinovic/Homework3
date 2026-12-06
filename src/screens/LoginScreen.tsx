@@ -5,8 +5,12 @@ import { styles } from '../styles/styles';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { auth } from '../services/firebase';
+import type { DrawerScreenProps } from '@react-navigation/drawer';
+import type { DrawerParamList } from '../types/navigation';
 
-export default function LoginScreen() {
+type Props = DrawerScreenProps<DrawerParamList, 'Login'>;
+
+export default function LoginScreen({ navigation }: Props) {
     const { colors } = useTheme();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -29,6 +33,8 @@ export default function LoginScreen() {
 
         try {
             await signInWithEmailAndPassword(auth, trimmedEmail, password);
+            setPassword('');
+            navigation.navigate('Listings');
         } catch (error) {
             if (error instanceof FirebaseError) {
                 switch (error.code) {
@@ -118,6 +124,15 @@ export default function LoginScreen() {
                         Prisijungti
                     </Text>
                 )}
+            </Pressable>
+            <Pressable
+                onPress={() => navigation.navigate('Register')}
+                disabled={isSubmitting}
+                style={styles.authLink}
+            >
+                <Text style={{ color: colors.primary }}>
+                    Neturi paskyros? Registruokis
+                </Text>
             </Pressable>
         </View>
     );
