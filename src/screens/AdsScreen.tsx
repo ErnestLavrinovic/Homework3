@@ -8,6 +8,7 @@ import { useState } from 'react';
 import type { AdCategory } from '../types/Ad';
 import { useTheme } from '../contexts/ThemeContext';
 
+
 type Props = NativeStackScreenProps<RootStackParamList, 'Ads'>;
 
 export default function AdsScreen({ navigation }: Props) {
@@ -27,6 +28,7 @@ export default function AdsScreen({ navigation }: Props) {
             { value: 'cabinets', label: 'Spintos' },
         ];
     const { colors } = useTheme();
+
     return (
         <View style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.filterRow}>
@@ -76,3 +78,5 @@ export default function AdsScreen({ navigation }: Props) {
         </View>
     )
 }
+
+

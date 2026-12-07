@@ -196,6 +196,22 @@ export const styles = StyleSheet.create({
         paddingVertical: 16,
         marginTop: 16,
     },
+    createAdButton: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    createAdIcon: {
+        fontSize: 30,
+        lineHeight: 34,
+        fontWeight: '400',
+    },
+    listingDescriptionInput: {
+        minHeight: 120,
+        textAlignVertical: 'top',
+    },
 });
 
 
