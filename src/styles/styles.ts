@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+﻿import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     container: {
@@ -245,6 +245,9 @@ export const styles = StyleSheet.create({
         paddingVertical: 8,
         marginTop: 6,
         borderRadius: 8,
+    },
+    animatedList: {
+        flex: 1,
     },
 });
 

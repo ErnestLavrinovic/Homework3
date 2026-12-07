@@ -1,19 +1,19 @@
-﻿import { View, FlatList, Pressable, Text } from 'react-native';
+import { View, FlatList, Pressable, Text, Animated } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { styles } from '../styles/styles';
 import AdCard from '../components/AdCard';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { AdCategory } from '../types/Ad';
 import { useTheme } from '../contexts/ThemeContext';
 import { subscribeToListings } from '../services/listings';
 import type { Listing } from '../types/Listing';
 import { useAuth } from '../contexts/AuthContext';
 
-
 type Props = NativeStackScreenProps<RootStackParamList, 'Ads'>;
 
 export default function AdsScreen({ navigation }: Props) {
+    const listOpacity = useRef(new Animated.Value(1)).current;
     const [listings, setListings] = useState<Listing[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
@@ -36,15 +36,17 @@ export default function AdsScreen({ navigation }: Props) {
         value: AdCategory | 'all';
         label: string;
     }[] = [
-            { value: 'all', label: 'Visi' },
-            { value: 'tables', label: 'Stalai' },
-            { value: 'chairs', label: 'Kėdės' },
-            { value: 'cabinets', label: 'Spintos' },
-        ];
+        { value: 'all', label: 'Visi' },
+        { value: 'tables', label: 'Stalai' },
+        { value: 'chairs', label: 'Kėdės' },
+        { value: 'cabinets', label: 'Spintos' },
+    ];
     const { colors } = useTheme();
+
     useEffect(() => {
         setOnlyMine(false);
     }, [user?.uid]);
+
     useEffect(() => {
         const unsubscribe = subscribeToListings(
             receivedListings => {
@@ -60,6 +62,20 @@ export default function AdsScreen({ navigation }: Props) {
 
         return unsubscribe;
     }, []);
+
+    useEffect(() => {
+        listOpacity.setValue(0.25);
+
+        const animation = Animated.timing(listOpacity, {
+            toValue: 1,
+            duration: 250,
+            useNativeDriver: true,
+        });
+
+        animation.start();
+
+        return () => animation.stop();
+    }, [selectedCategory, onlyMine, listOpacity]);
 
     return (
         <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -128,29 +144,31 @@ export default function AdsScreen({ navigation }: Props) {
                     </Pressable>
                 ))}
             </View>
-            <FlatList
-                data={filteredAds}
-                ListEmptyComponent={
-                    <Text style={{ color: colors.secondaryText }}>
-                        {isLoading
-                            ? 'Kraunami skelbimai...'
-                            : error
-                                ? `Nepavyko gauti skelbimų: ${error}`
-                                : onlyMine
-                                    ? 'Šioje kategorijoje savo skelbimų dar neturi.'
-                                    : 'Šioje kategorijoje skelbimų nėra.'}
-                    </Text>
-                }
-                keyExtractor={item => item.id}
-                renderItem={({ item }) => (
-                    <AdCard
-                        ad={item}
-                        onPress={() => navigation.navigate('AdDetails', { adId: item.id })}
-                    />
-                )}
-            />
+            <Animated.View
+                style={[styles.animatedList, { opacity: listOpacity }]}
+            >
+                <FlatList
+                    data={filteredAds}
+                    ListEmptyComponent={
+                        <Text style={{ color: colors.secondaryText }}>
+                            {isLoading
+                                ? 'Kraunami skelbimai...'
+                                : error
+                                    ? `Nepavyko gauti skelbimų: ${error}`
+                                    : onlyMine
+                                        ? 'Šioje kategorijoje savo skelbimų dar neturi.'
+                                        : 'Šioje kategorijoje skelbimų nėra.'}
+                        </Text>
+                    }
+                    keyExtractor={item => item.id}
+                    renderItem={({ item }) => (
+                        <AdCard
+                            ad={item}
+                            onPress={() => navigation.navigate('AdDetails', { adId: item.id })}
+                        />
+                    )}
+                />
+            </Animated.View>
         </View>
-    )
+    );
 }
-
-
