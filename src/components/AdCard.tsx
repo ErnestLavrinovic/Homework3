@@ -1,20 +1,48 @@
 ﻿import { Image, Pressable, Text, View } from 'react-native';
-import type { Ad } from '../types/Ad';
-import { sampleAuthors } from '../data/authors';
+import { useEffect, useState } from 'react';
+import { subscribeToAuthorName } from '../services/profiles';
 import { styles } from '../styles/styles';
 import { useTheme } from '../contexts/ThemeContext';
+import type { Listing } from '../types/Listing';
 
 interface Props {
-    ad: Ad;
+    ad: Listing;
     onPress: () => void;
 }
 
 export default function AdCard({ ad, onPress }: Props) {
     const { colors } = useTheme();
+    const [authorName, setAuthorName] = useState<string | null>(null);
+    const [isAuthorLoading, setIsAuthorLoading] = useState(true);
+    const [authorError, setAuthorError] = useState('');
+
+    useEffect(() => {
+        setAuthorName(null);
+        setIsAuthorLoading(true);
+        setAuthorError('');
+
+        const unsubscribe = subscribeToAuthorName(
+            ad.authorId,
+            name => {
+                setAuthorName(name);
+                setIsAuthorLoading(false);
+                setAuthorError('');
+            },
+            message => {
+                setAuthorError(message);
+                setIsAuthorLoading(false);
+            }
+        );
+
+        return unsubscribe;
+    }, [ad.authorId]);
     return (
         <Pressable style={[styles.adCard, { backgroundColor: colors.surface }]} onPress={onPress}>
             {ad.images.length > 0 && (
-                <Image source={ad.images[0]} style={styles.adImage} />
+                <Image
+                    source={{ uri: ad.images[0] }}
+                    style={styles.adImage}
+                />
             )}
 
             <View style={styles.adContent}>
@@ -23,10 +51,14 @@ export default function AdCard({ ad, onPress }: Props) {
                 </Text>
                 <Text style={[styles.adPrice, { color: colors.primary }]}>{ad.price} €</Text>
                 <Text style={[styles.adAuthor, { color: colors.secondaryText }]}>
-                    Pardavėjas: {sampleAuthors[ad.authorId]?.name ?? 'Nežinomas pardavėjas'}
+                    Pardavėjas: {isAuthorLoading
+                        ? 'Kraunama...'
+                        : authorError
+                            ? 'Vardo gauti nepavyko'
+                            : authorName ?? 'Nežinomas pardavėjas'}
                 </Text>
             </View>
         </Pressable>
-    ); 
+    );
 }
 

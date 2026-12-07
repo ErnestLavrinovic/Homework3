@@ -2,9 +2,10 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { styles } from '../styles/styles';
-import { sampleAds } from '../data/ads';
-import { sampleAuthors } from '../data/authors';
-import { useState } from 'react';
+import { subscribeToAuthorName } from '../services/profiles';
+import { useEffect, useState } from 'react';
+import { subscribeToListing } from '../services/listings';
+import type { Listing } from '../types/Listing';
 import { useTheme } from '../contexts/ThemeContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AdDetails'>;
@@ -12,15 +13,77 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AdDetails'>;
 export default function AdDetailsScreen({ route }: Props) {
     const { colors } = useTheme();
     const { adId } = route.params;
-    const ad = sampleAds.find(item => item.id === adId);
+    const [ad, setAd] = useState<Listing | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState('');
     const { width } = useWindowDimensions();
     const imageWidth = width - 40;
     const [activeImage, setActiveImage] = useState(0);
+    const [authorName, setAuthorName] = useState<string | null>(null);
+    const [isAuthorLoading, setIsAuthorLoading] = useState(true);
+    const [authorError, setAuthorError] = useState('');
 
-    if (!ad) {
+    useEffect(() => {
+        setIsLoading(true);
+        setError('');
+        setAd(null);
+        setActiveImage(0);
+
+        const unsubscribe = subscribeToListing(
+            adId,
+            listing => {
+                setAd(listing);
+                setIsLoading(false);
+                setError('');
+            },
+            message => {
+                setError(message);
+                setIsLoading(false);
+            }
+        );
+
+        return unsubscribe;
+    }, [adId]);
+
+    
+    const authorId = ad?.authorId;
+
+    useEffect(() => {
+        setAuthorName(null);
+        setAuthorError('');
+        setIsAuthorLoading(true);
+
+        if (!authorId) return;
+
+        return subscribeToAuthorName(
+            authorId,
+            name => {
+                setAuthorName(name);
+                setIsAuthorLoading(false);
+                setAuthorError('');
+            },
+            message => {
+                setAuthorError(message);
+                setIsAuthorLoading(false);
+            }
+        );
+    }, [authorId]);
+
+    if (isLoading || error || !ad) {
         return (
-            <View style={[styles.container, { backgroundColor: colors.background }]}>
-                <Text style={{ color: colors.text }}>Skelbimas nerastas.</Text>
+            <View
+                style={[
+                    styles.container,
+                    { backgroundColor: colors.background },
+                ]}
+            >
+                <Text style={{ color: colors.text }}>
+                    {isLoading
+                        ? 'Kraunamas skelbimas...'
+                        : error
+                            ? `Nepavyko gauti skelbimo: ${error}`
+                            : 'Skelbimas nerastas.'}
+                </Text>
             </View>
         );
     }
@@ -47,7 +110,7 @@ export default function AdDetailsScreen({ route }: Props) {
                 {ad.images.map((image, index) => (
                     <Image
                         key={index}
-                        source={image}
+                        source={{ uri: image }}
                         style={[styles.galleryImage, { width: imageWidth }]}
                     />
                 ))}
@@ -80,13 +143,21 @@ export default function AdDetailsScreen({ route }: Props) {
                 <Text style={[styles.detailsDescription, { color: colors.secondaryText }]}>{ad.description}</Text>
                 <View style={[styles.detailsDivider, { backgroundColor: colors.border }]} />
                 <Text style={[styles.detailsSectionTitle, { color: colors.text }]}>Pardavėjas</Text>
-                <Text style={[styles.detailsDescription, { color: colors.secondaryText }]}>
-                    {sampleAuthors[ad.authorId]?.name ?? 'Nežinomas pardavėjas'}
+                <Text
+                    style={[
+                        styles.detailsDescription,
+                        { color: colors.secondaryText },
+                    ]}
+                >
+                    {isAuthorLoading
+                        ? 'Kraunama...'
+                        : authorError
+                            ? 'Vardo gauti nepavyko'
+                            : authorName ?? 'Nežinomas pardavėjas'}
                 </Text>
             </View>
         </ScrollView>
     );
 }
-
 
 

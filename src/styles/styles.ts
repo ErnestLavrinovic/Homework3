@@ -208,10 +208,43 @@ export const styles = StyleSheet.create({
         lineHeight: 34,
         fontWeight: '400',
     },
+    listingFormScreen: {
+        flex: 1,
+    },
+    listingFormContent: {
+        paddingHorizontal: 20,
+        paddingTop: 20,
+    },
     listingDescriptionInput: {
         minHeight: 120,
         textAlignVertical: 'top',
     },
+    photoSection: {
+        marginTop: 16,
+    },
+    photoGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+        marginVertical: 16,
+    },
+    photoItem: {
+        width: 96,
+    },
+    photoThumbnail: {
+        width: 96,
+        height: 96,
+        borderRadius: 10,
+        resizeMode: 'cover',
+    },
+    photoRemove: {
+        alignItems: 'center',
+        paddingVertical: 8,
+        marginTop: 6,
+        borderRadius: 8,
+    },
 });
+
+
 
 

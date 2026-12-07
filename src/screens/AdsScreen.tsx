@@ -2,22 +2,26 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { styles } from '../styles/styles';
-import { sampleAds } from '../data/ads';
 import AdCard from '../components/AdCard';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { AdCategory } from '../types/Ad';
 import { useTheme } from '../contexts/ThemeContext';
+import { subscribeToListings } from '../services/listings';
+import type { Listing } from '../types/Listing';
 
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Ads'>;
 
 export default function AdsScreen({ navigation }: Props) {
+    const [listings, setListings] = useState<Listing[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState('');
     const [selectedCategory, setSelectedCategory] =
         useState<AdCategory | 'all'>('all');
     const filteredAds =
         selectedCategory === 'all'
-            ? sampleAds
-            : sampleAds.filter(ad => ad.category === selectedCategory);
+            ? listings
+            : listings.filter(ad => ad.category === selectedCategory);
     const categoryFilters: {
         value: AdCategory | 'all';
         label: string;
@@ -28,6 +32,21 @@ export default function AdsScreen({ navigation }: Props) {
             { value: 'cabinets', label: 'Spintos' },
         ];
     const { colors } = useTheme();
+    useEffect(() => {
+        const unsubscribe = subscribeToListings(
+            receivedListings => {
+                setListings(receivedListings);
+                setIsLoading(false);
+                setError('');
+            },
+            message => {
+                setError(message);
+                setIsLoading(false);
+            }
+        );
+
+        return unsubscribe;
+    }, []);
 
     return (
         <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -64,7 +83,11 @@ export default function AdsScreen({ navigation }: Props) {
                 data={filteredAds}
                 ListEmptyComponent={
                     <Text style={{ color: colors.secondaryText }}>
-                        Šioje kategorijoje skelbimų nėra.
+                        {isLoading
+                            ? 'Kraunami skelbimai...'
+                            : error
+                                ? `Nepavyko gauti skelbimų: ${error}`
+                                : 'Šioje kategorijoje skelbimų nėra.'}
                     </Text>
                 }
                 keyExtractor={item => item.id}

@@ -14,7 +14,7 @@ export interface ListingFormValues {
     title: string;
     description: string;
     price: string;
-    imageUrls: string[];
     category: AdCategory;
 }
+
 

@@ -5,7 +5,7 @@ import { styles } from '../styles/styles';
 import { FirebaseError } from 'firebase/app';
 import { createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
 import type { User } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, writeBatch } from 'firebase/firestore';
 import type { DrawerScreenProps } from '@react-navigation/drawer';
 import type { DrawerParamList } from '../types/navigation';
 import { auth, db } from '../services/firebase';
@@ -35,6 +35,11 @@ export default function RegisterScreen({ navigation }: Props) {
             return;
         }
 
+        if (trimmedName.length > 100) {
+            setError('Vardas gali būti iki 100 simbolių.');
+            return;
+        }
+
         if (password !== confirmPassword) {
             setError('Slaptažodžiai nesutampa.');
             return;
@@ -57,10 +62,18 @@ export default function RegisterScreen({ navigation }: Props) {
 
             createdUser = credentials.user;
 
-            await setDoc(doc(db, 'users', createdUser.uid), {
+            const batch = writeBatch(db);
+
+            batch.set(doc(db, 'users', createdUser.uid), {
                 name: trimmedName,
                 email: trimmedEmail,
             });
+
+            batch.set(doc(db, 'publicProfiles', createdUser.uid), {
+                name: trimmedName,
+            });
+
+            await batch.commit();
 
             setPassword('');
             setConfirmPassword('');
