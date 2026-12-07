@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     container: {
@@ -167,6 +167,18 @@ export const styles = StyleSheet.create({
         color: '#D9534F',
         fontSize: 14,
         marginBottom: 14,
+    },
+    ownerActions: {
+        flexDirection: 'row',
+        gap: 12,
+        marginTop: 24,
+    },
+    ownerActionButton: {
+        flex: 1,
+        minWidth: 0,
+    },
+    ownerActionText: {
+        textAlign: 'center',
     },
     authButton: {
         minHeight: 50,

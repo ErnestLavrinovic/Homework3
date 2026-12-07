@@ -8,6 +8,7 @@ import type { AdCategory } from '../types/Ad';
 import { useTheme } from '../contexts/ThemeContext';
 import { subscribeToListings } from '../services/listings';
 import type { Listing } from '../types/Listing';
+import { useAuth } from '../contexts/AuthContext';
 
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Ads'>;
@@ -16,12 +17,21 @@ export default function AdsScreen({ navigation }: Props) {
     const [listings, setListings] = useState<Listing[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const { user } = useAuth();
+    const [onlyMine, setOnlyMine] = useState(false);
     const [selectedCategory, setSelectedCategory] =
         useState<AdCategory | 'all'>('all');
+    const visibleListings =
+        onlyMine && user
+            ? listings.filter(ad => ad.authorId === user.uid)
+            : listings;
+
     const filteredAds =
         selectedCategory === 'all'
-            ? listings
-            : listings.filter(ad => ad.category === selectedCategory);
+            ? visibleListings
+            : visibleListings.filter(
+                ad => ad.category === selectedCategory
+            );
     const categoryFilters: {
         value: AdCategory | 'all';
         label: string;
@@ -32,6 +42,9 @@ export default function AdsScreen({ navigation }: Props) {
             { value: 'cabinets', label: 'Spintos' },
         ];
     const { colors } = useTheme();
+    useEffect(() => {
+        setOnlyMine(false);
+    }, [user?.uid]);
     useEffect(() => {
         const unsubscribe = subscribeToListings(
             receivedListings => {
@@ -50,6 +63,42 @@ export default function AdsScreen({ navigation }: Props) {
 
     return (
         <View style={[styles.container, { backgroundColor: colors.background }]}>
+            {user && (
+                <View style={styles.filterRow}>
+                    {[
+                        { label: 'Visi skelbimai', value: false },
+                        { label: 'Mano skelbimai', value: true },
+                    ].map(filter => (
+                        <Pressable
+                            key={filter.label}
+                            onPress={() => setOnlyMine(filter.value)}
+                            style={[
+                                styles.filterButton,
+                                {
+                                    backgroundColor:
+                                        onlyMine === filter.value
+                                            ? colors.primary
+                                            : colors.badge,
+                                },
+                            ]}
+                        >
+                            <Text
+                                style={[
+                                    styles.filterText,
+                                    {
+                                        color:
+                                            onlyMine === filter.value
+                                                ? colors.background
+                                                : colors.text,
+                                    },
+                                ]}
+                            >
+                                {filter.label}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            )}
             <View style={styles.filterRow}>
                 {categoryFilters.map(category => (
                     <Pressable
@@ -87,7 +136,9 @@ export default function AdsScreen({ navigation }: Props) {
                             ? 'Kraunami skelbimai...'
                             : error
                                 ? `Nepavyko gauti skelbimų: ${error}`
-                                : 'Šioje kategorijoje skelbimų nėra.'}
+                                : onlyMine
+                                    ? 'Šioje kategorijoje savo skelbimų dar neturi.'
+                                    : 'Šioje kategorijoje skelbimų nėra.'}
                     </Text>
                 }
                 keyExtractor={item => item.id}

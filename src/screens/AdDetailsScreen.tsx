@@ -1,16 +1,17 @@
-﻿import { Text, View, Image, ScrollView, useWindowDimensions } from 'react-native';
+import { Text, View, Image, ScrollView, useWindowDimensions, Pressable, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { styles } from '../styles/styles';
 import { subscribeToAuthorName } from '../services/profiles';
 import { useEffect, useState } from 'react';
-import { subscribeToListing } from '../services/listings';
+import { subscribeToListing, deleteListing } from '../services/listings';
 import type { Listing } from '../types/Listing';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AdDetails'>;
 
-export default function AdDetailsScreen({ route }: Props) {
+export default function AdDetailsScreen({ route, navigation }: Props) {
     const { colors } = useTheme();
     const { adId } = route.params;
     const [ad, setAd] = useState<Listing | null>(null);
@@ -22,6 +23,8 @@ export default function AdDetailsScreen({ route }: Props) {
     const [authorName, setAuthorName] = useState<string | null>(null);
     const [isAuthorLoading, setIsAuthorLoading] = useState(true);
     const [authorError, setAuthorError] = useState('');
+    const { user } = useAuth();
+    const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
         setIsLoading(true);
@@ -45,7 +48,7 @@ export default function AdDetailsScreen({ route }: Props) {
         return unsubscribe;
     }, [adId]);
 
-    
+
     const authorId = ad?.authorId;
 
     useEffect(() => {
@@ -85,6 +88,41 @@ export default function AdDetailsScreen({ route }: Props) {
                             : 'Skelbimas nerastas.'}
                 </Text>
             </View>
+        );
+    }
+
+    function handleDelete() {
+        if (!ad || isDeleting || user?.uid !== ad.authorId) return;
+
+        const listingId = ad.id;
+
+        Alert.alert(
+            'Ištrinti skelbimą?',
+            'Šio veiksmo atšaukti negalėsi.',
+            [
+                { text: 'Atšaukti', style: 'cancel' },
+                {
+                    text: 'Ištrinti',
+                    style: 'destructive',
+                    onPress: async () => {
+                        setIsDeleting(true);
+
+                        try {
+                            await deleteListing(listingId);
+                            navigation.goBack();
+                        } catch (error) {
+                            Alert.alert(
+                                'Ištrinti nepavyko',
+                                error instanceof Error
+                                    ? error.message
+                                    : 'Bandyk dar kartą.'
+                            );
+                        } finally {
+                            setIsDeleting(false);
+                        }
+                    },
+                },
+            ]
         );
     }
 
@@ -155,6 +193,38 @@ export default function AdDetailsScreen({ route }: Props) {
                             ? 'Vardo gauti nepavyko'
                             : authorName ?? 'Nežinomas pardavėjas'}
                 </Text>
+                {user?.uid === ad.authorId && (
+                    <View style={styles.ownerActions}>
+                        <Pressable
+                            onPress={() => navigation.navigate('ListingForm', { adId: ad.id })}
+                            disabled={isDeleting}
+                            style={[
+                                styles.authButton,
+                                styles.ownerActionButton,
+                                { backgroundColor: colors.primary },
+                                isDeleting && styles.authButtonDisabled,
+                            ]}
+                        >
+                            <Text style={[styles.authButtonText, styles.ownerActionText, { color: colors.background }]}>
+                                Redaguoti
+                            </Text>
+                        </Pressable>
+                        <Pressable
+                            onPress={handleDelete}
+                            disabled={isDeleting}
+                            style={[
+                                styles.authButton,
+                                styles.ownerActionButton,
+                                { backgroundColor: colors.badge },
+                                isDeleting && styles.authButtonDisabled,
+                            ]}
+                        >
+                            <Text style={[styles.authButtonText, styles.ownerActionText, { color: colors.text }]}>
+                                {isDeleting ? 'Trinama...' : 'Ištrinti'}
+                            </Text>
+                        </Pressable>
+                    </View>
+                )}
             </View>
         </ScrollView>
     );

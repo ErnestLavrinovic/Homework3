@@ -1,20 +1,14 @@
-import { collection, doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, setDoc, onSnapshot, deleteDoc, getDoc, updateDoc } from 'firebase/firestore';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import type { ListingFormValues, Listing } from '../types/Listing';
 import { auth, db } from './firebase';
 import { uploadImage, deleteUploadedImage } from './imageStorage';
 import type { UploadedImage } from './imageStorage';
 
-export async function createListing(
+function validateListing(
     values: ListingFormValues,
-    photos: ImagePickerAsset[]
-): Promise<string> {
-    const user = auth.currentUser;
-
-    if (!user) {
-        throw new Error('Prisijunk, kad galėtum sukurti skelbimą.');
-    }
-
+    imageCount: number
+) {
     const title = values.title.trim();
     const description = values.description.trim();
     const priceText = values.price.trim().replace(',', '.');
@@ -35,11 +29,32 @@ export async function createListing(
         throw new Error('Įvesk kainą nuo 0 €, iki dviejų skaitmenų po kablelio.');
     }
 
-    if (photos.length < 2 || photos.length > 10) {
+    if (imageCount < 2 || imageCount > 10) {
         throw new Error('Pridėk nuo 2 iki 10 nuotraukų.');
     }
 
-        const listingRef = doc(collection(db, 'ads'));
+    return {
+        title,
+        description,
+        price,
+        category: values.category,
+    };
+}
+
+export async function createListing(
+    values: ListingFormValues,
+    photos: ImagePickerAsset[]
+): Promise<string> {
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error('Prisijunk, kad galėtum sukurti skelbimą.');
+    }
+
+    const { title, description, price } =
+        validateListing(values, photos.length);
+
+    const listingRef = doc(collection(db, 'ads'));
     const uploadedImages: UploadedImage[] = [];
 
     try {
@@ -130,4 +145,71 @@ export function subscribeToListing(
             onError(error.message);
         }
     );
+}
+
+export async function deleteListing(adId: string): Promise<void> {
+    if (!auth.currentUser) {
+        throw new Error('Prisijunk, kad galėtum ištrinti skelbimą.');
+    }
+
+    await deleteDoc(doc(db, 'ads', adId));
+}
+
+export async function getListing(adId: string): Promise<Listing | null> {
+    const snapshot = await getDoc(doc(db, 'ads', adId));
+
+    if (!snapshot.exists()) return null;
+
+    return {
+        ...snapshot.data(),
+        id: snapshot.id,
+    } as Listing;
+}
+
+export async function updateListing(
+    adId: string,
+    values: ListingFormValues,
+    existingImages: string[],
+    photos: ImagePickerAsset[]
+): Promise<void> {
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error('Prisijunk, kad galėtum redaguoti skelbimą.');
+    }
+
+    const data = validateListing(
+        values,
+        existingImages.length + photos.length
+    );
+
+    const listing = await getListing(adId);
+
+    if (!listing) {
+        throw new Error('Skelbimas nerastas.');
+    }
+
+    if (listing.authorId !== user.uid) {
+        throw new Error('Gali redaguoti tik savo skelbimus.');
+    }
+
+    const images = [...existingImages];
+
+    for (const photo of photos) {
+        if (auth.currentUser?.uid !== user.uid) {
+            throw new Error('Prisijungimo sesija pasikeitė.');
+        }
+
+        const uploadedImage = await uploadImage(photo);
+        images.push(uploadedImage.url);
+    }
+
+    if (auth.currentUser?.uid !== user.uid) {
+        throw new Error('Prisijungimo sesija pasikeitė.');
+    }
+
+    await updateDoc(doc(db, 'ads', adId), {
+        ...data,
+        images,
+    });
 }
