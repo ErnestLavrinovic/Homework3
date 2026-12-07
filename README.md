@@ -5,16 +5,16 @@ Trečio praktinio darbo programėlė baldų skelbimams. Paskyros ir skelbimai sa
 ## Paleidimas naujame Windows kompiuteryje
 
 1. Įsidiegti Node.js 22 arba naujesnį, Git ir telefone Expo Go.
-2. Nusiklonuoti šį projektą iš GitHub ir atidaryti jo aplanką su VS Code.
+2. Nusiklonuoti projektą iš GitHub ir atidaryti jo aplanką su VS Code.
 3. Terminale projekto aplanke paleisti:
 
 ```powershell
 npm ci
 ```
 
-4. Pagrindinis `.env` failas sąmoningai įkeltas į GitHub akademiniais tikslais, kad projektą būtų paprasčiau paleisti kitame kompiuteryje ir patikrinti dėstytojui. Jame yra Firebase programėlės konfigūracija ir `EXPO_PUBLIC_IMAGE_SERVER_URL` – nuotraukų serverio adresas. Administratoriaus privačių raktų ar vartotojų slaptažodžių šiame faile nėra. Prieigą prie duomenų riboja Firebase taisyklės.
-5. Paleisti nuotraukų serverį pagal [serverio instrukciją](server/README.md). Jis gali veikti ir senajame kompiuteryje. Jei serverį perkeliame į laptopą, reikia nusikopijuoti ir `server/.env` bei `server/uploads` aplanką – GitHub nuotraukų nėra.
-6. Serverio adresą įrašyti į pagrindinio `.env` lauką `EXPO_PUBLIC_IMAGE_SERVER_URL`, o serverio `.env` – į `PUBLIC_BASE_URL`. Abiejuose turi būti tas pats viešas HTTPS adresas.
+4. Abu `.env` failai sąmoningai palikti GitHub akademiniais tikslais, kad projektą būtų paprasčiau paleisti kitame kompiuteryje ir patikrinti dėstytojui. Pagrindiniame faile yra Firebase programėlės nustatymai, `server/.env` – serverio nustatymai. Administratoriaus privačių raktų ar vartotojų slaptažodžių juose nėra. Prieigą prie duomenų riboja Firebase taisyklės.
+5. Paleisti nuotraukų serverį pagal [serverio instrukciją](server/README.md). Jis gali veikti ir senajame kompiuteryje. Perkeliant serverį į laptopą, nusikopijuoti `server/uploads` aplanką – GitHub nuotraukų nėra.
+6. Firebase konsolėje atidaryti Firestore → `settings` → `imageServer` ir į `baseUrl` įrašyti dabartinį serverio HTTPS adresą, be `/` gale. Telefonai šį adresą pasiima automatiškai.
 7. Paleisti programėlę:
 
 ```powershell
@@ -27,10 +27,10 @@ Telefone atidaryti Expo Go ir nuskenuoti terminale rodomą QR kodą. Telefonas i
 npx expo start --tunnel
 ```
 
-Pakeitus `.env`, Expo reikia sustabdyti su Ctrl+C ir paleisti iš naujo.
+Pakeitus Firebase nustatymus pagrindiniame `.env`, Expo reikia sustabdyti su Ctrl+C ir paleisti iš naujo.
 
 ## Nuotraukų serveris
 
-Serverio paleidimas ir Cloudflare nustatymai aprašyti [server/README.md](server/README.md). Kol naudojame programėlę, serveris ir jo tunelis turi veikti, o kompiuteris neturi užmigti.
+Serverio paleidimas ir Cloudflare nustatymai aprašyti [server/README.md](server/README.md). Serveris ir jo tunelis turi veikti, o kompiuteris neturi užmigti.
 
-Paleidus naują laikiną Cloudflare tunelį, jo adresas pasikeičia. Reikia atnaujinti abu `.env` failus ir perkrauti serverį bei Expo. Senų skelbimų nuotraukų adresai Firestore savaime nepasikeičia, todėl senos nuotraukos nauju adresu automatiškai neveiks.
+Paleidus naują laikiną Cloudflare tunelį, naują adresą įrašyti Firestore dokumento `settings/imageServer` lauke `baseUrl`. Expo perkrauti nereikia. Skelbimuose saugomi tik nuotraukų keliai, todėl jų nuotraukos veiks ir su nauju adresu, kol failai tebėra serveryje.

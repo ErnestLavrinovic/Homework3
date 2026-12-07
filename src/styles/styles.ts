@@ -63,9 +63,6 @@ export const styles = StyleSheet.create({
         borderRadius: 4,
         backgroundColor: '#CCD2CE',
     },
-    galleryDotActive: {
-        backgroundColor: '#344E41',
-    },
     galleryCounter: {
         textAlign: 'center',
         color: '#66736B',
@@ -138,15 +135,9 @@ export const styles = StyleSheet.create({
         borderRadius: 20,
         backgroundColor: '#E4ECE6',
     },
-    filterButtonActive: {
-        backgroundColor: '#344E41',
-    },
     filterText: {
         color: '#344E41',
         fontWeight: '600',
-    },
-    filterTextActive: {
-        color: '#fff',
     },
     themeRow: {
         flexDirection: 'row',

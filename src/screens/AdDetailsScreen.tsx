@@ -8,6 +8,7 @@ import { subscribeToListing, deleteListing } from '../services/listings';
 import type { Listing } from '../types/Listing';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useImageServer } from '../contexts/ImageServerContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AdDetails'>;
 
@@ -25,6 +26,7 @@ export default function AdDetailsScreen({ route, navigation }: Props) {
     const [authorError, setAuthorError] = useState('');
     const { user } = useAuth();
     const [isDeleting, setIsDeleting] = useState(false);
+    const { baseUrl } = useImageServer();
 
     useEffect(() => {
         setIsLoading(true);
@@ -148,7 +150,7 @@ export default function AdDetailsScreen({ route, navigation }: Props) {
                 {ad.images.map((image, index) => (
                     <Image
                         key={index}
-                        source={{ uri: image }}
+                        source={baseUrl ? { uri: `${baseUrl}${image}` } : undefined}
                         style={[styles.galleryImage, { width: imageWidth }]}
                     />
                 ))}

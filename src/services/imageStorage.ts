@@ -1,4 +1,4 @@
-﻿import type { ImagePickerAsset } from 'expo-image-picker';
+import type { ImagePickerAsset } from 'expo-image-picker';
 import { auth } from './firebase';
 import { File } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
@@ -10,11 +10,9 @@ export interface UploadedImage {
 }
 
 export async function uploadImage(
-    photo: ImagePickerAsset
+    photo: ImagePickerAsset,
+    serverUrl: string
 ): Promise<UploadedImage> {
-    const serverUrl =
-        process.env.EXPO_PUBLIC_IMAGE_SERVER_URL?.replace(/\/+$/, '');
-
     if (!serverUrl) {
         throw new Error('Nenustatytas nuotraukų serverio adresas.');
     }
@@ -78,11 +76,9 @@ export async function uploadImage(
 }
 
 export async function deleteUploadedImage(
-    image: UploadedImage
+    image: UploadedImage,
+    serverUrl: string
 ): Promise<void> {
-    const serverUrl =
-        process.env.EXPO_PUBLIC_IMAGE_SERVER_URL?.replace(/\/+$/, '');
-
     const user = auth.currentUser;
 
     if (!serverUrl || !user) {

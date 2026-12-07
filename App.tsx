@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import DrawerNavigator from './src/navigation/DrawerNavigator';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth, AuthProvider } from './src/contexts/AuthContext';
+import { ImageServerProvider } from './src/contexts/ImageServerContext';
 
 function AppNavigation() {
     const { isLoading } = useAuth();
@@ -52,7 +53,9 @@ export default function App() {
     return (
         <ThemeProvider>
             <AuthProvider>
-                <AppNavigation />
+                <ImageServerProvider>
+                    <AppNavigation />
+                </ImageServerProvider>
             </AuthProvider>
         </ThemeProvider>
     );

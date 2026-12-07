@@ -1,6 +1,6 @@
-﻿# Nuotraukų serveris
+# Nuotraukų serveris
 
-Atskiras Node.js serveris baldų nuotraukoms. Su mobiliąja programėle dar nesujungtas. Firebase Storage ir Blaze plano nereikia. Paskyros lieka Firebase Authentication, skelbimai – Firestore. Šis serveris nei skelbimų, nei profilių duomenų bazėje nekeičia.
+Atskiras Node.js serveris baldų nuotraukoms. Prijungtas prie mobiliosios programėlės. Firebase Storage ir Blaze plano nereikia. Paskyros lieka Firebase Authentication, skelbimai – Firestore. Šis serveris nei skelbimų, nei profilių duomenų bazėje nekeičia.
 
 ## Paleidimas Windows kompiuteryje
 
@@ -8,13 +8,12 @@ Reikia Node.js 22 arba naujesnio. Terminale pereiti į `Homework3/server`:
 
 ```powershell
 npm ci
-Copy-Item .env.example .env
 npm start
 ```
 
 Naršyklėje atidaryti `http://localhost:3001/health`. Atsakymas: `{"status":"ok"}`. Stabdyti su Ctrl+C. `npm run dev` automatiškai perkrauna serverį pakeitus kodą.
 
-`.env` yra atskiras nuo mobiliosios programėlės `.env`. Projekto ID jau pateiktas šablone – patikrinti, kad jis sutampa su Firebase projekto ID. Privataus rakto ar service account JSON nereikia. Pirmam tikram vartotojo žetonui patikrinti serveriui reikia interneto: atsisiunčiami vieši Google parašo raktai ir vėliau kaupiami podėlyje.
+`server/.env` sąmoningai įkeltas į GitHub akademiniais tikslais ir yra atskiras nuo mobiliosios programėlės `.env`. Jei failo nėra, jį galima nusikopijuoti iš `.env.example`. Projekto ID jau pateiktas nustatymuose – patikrinti, kad jis sutampa su Firebase projekto ID. Privataus rakto ar service account JSON nereikia. Pirmam tikram vartotojo žetonui patikrinti serveriui reikia interneto: atsisiunčiami vieši Google parašo raktai ir vėliau kaupiami podėlyje.
 
 ## Telefonas kitame tinkle (atsiskaitymui)
 
@@ -24,17 +23,11 @@ Paleisti serverį, kitame terminale paleisti įdiegtą `cloudflared`:
 cloudflared tunnel --url http://localhost:3001
 ```
 
-Gautą HTTPS adresą įrašyti į serverio `.env`:
+Gautą HTTPS adresą be `/` gale įrašyti Firebase konsolėje: Firestore → `settings` → `imageServer` → `baseUrl`. Programėlė jį pasiima automatiškai ir naudoja nuotraukoms įkelti bei rodyti. Patikrinti `https://gautas-adresas.trycloudflare.com/health` telefonu su išjungtu Wi-Fi. Serveris ir tunelis turi veikti, kompiuteris negali užmigti.
 
-```dotenv
-PUBLIC_BASE_URL=https://gautas-adresas.trycloudflare.com
-```
+Paleidus naują Quick Tunnel, adresas pasikeičia – atnaujinti `baseUrl` Firestore. Skelbimai saugo nuotraukų kelius, todėl jų perkurti nereikia, jei failai tebėra tame pačiame serveryje. `PUBLIC_BASE_URL` serverio `.env` naudojamas atsakymo `url` laukui; programėlė saugo `path`, todėl vien dėl naujo tunelio šio nustatymo keisti nereikia.
 
-Perkrauti tik Node serverį, tunelį palikti veikiantį. Patikrinti `https://gautas-adresas.trycloudflare.com/health` telefonu su išjungtu Wi-Fi. Maršrutizatoriaus portų atverti nereikia. Serveris ir tunelis turi veikti, kompiuteris negali užmigti.
-
-Quick Tunnel adresas pasikeičia paleidus naują tunelį: seni absoliutūs nuotraukų URL tada nebeveiks. Ilgesniam naudojimui reikia pastovaus tunelio adreso. Serverio atsakyme taip pat yra santykinis `path`, kurį vėliau galima jungti su aktualiu serverio adresu. Tunelis čia automatiškai neįdiegtas ir nepaleistas.
-
-Tam pačiam Wi-Fi galima vietoje tunelio naudoti `HOST=0.0.0.0` ir `PUBLIC_BASE_URL=http://KOMPIUTERIO_LAN_IP:3001`. Windows ugniasienėje gali reikėti leisti Node privačiame tinkle. Telefonui `localhost` reiškia patį telefoną. Mobiliems buildams patikimiau naudoti HTTPS tunelį.
+Programėlės nustatymuose naudojamas HTTPS adresas. Telefonui `localhost` reiškia patį telefoną, todėl ten vietinio serverio adreso įrašyti nereikia.
 
 ## API
 
@@ -53,7 +46,7 @@ Sėkmingas įkėlimas grąžina HTTP 201:
 }
 ```
 
-Vėliau mobilioji programėlė po vieną išsiųs pasirinktas nuotraukas, surinks `url` reikšmes į skelbimo `images` masyvą ir įrašys jį į Firestore. Autoriaus ID serveris nustato iš patikrinto žetono, o ne kliento formos. Nepavykus išsaugoti skelbimo programėlė turės pašalinti jau įkeltas nuotraukas per DELETE. Ši integracija dar neįgyvendinta.
+Programėlė po vieną siunčia pasirinktas nuotraukas, surenka `path` reikšmes į skelbimo `images` masyvą ir įrašo jį į Firestore. Rodant nuotraukas kelias sujungiamas su dabartiniu adresu iš `settings/imageServer`. Autoriaus ID serveris nustato iš prisijungimo žetono. Ištrynus skelbimą ar pašalinus jo nuotrauką redagavimo formoje, pats failas serveryje lieka.
 
 Rankinis API bandymas su savo Firebase ID token (ne slaptažodžiu ir ne API key):
 
@@ -64,7 +57,7 @@ curl.exe -X POST http://localhost:3001/images -H "Authorization: Bearer $env:FIR
 
 ## Failai ir ribos
 
-Nuotraukos saugomos `uploads/<savininko-hash>/`. Failų ir `.env` Git neseka. Perkraunant serverį nuotraukos išlieka. Ištrynus `uploads` jas prarasite; atsarginei kopijai išsaugoti šį aplanką.
+Nuotraukos saugomos `uploads/<savininko-hash>/`. Nuotraukų Git neseka; serverio `.env` sąmoningai paliktas repozitorijoje. Perkraunant serverį nuotraukos išlieka. Ištrynus `uploads` jas prarasite; atsarginei kopijai išsaugoti šį aplanką.
 
 Priimami JPEG, PNG ir WebP, numatyta riba – 10 MB vienam failui ir 40 megapikselių. Tikras failo turinys iškoduojamas, nuotrauka pasukama pagal EXIF, sumažinama iki 2000 × 2000 ribų ir paverčiama JPEG be metaduomenų. HEIC ir SVG nepalaikomi; telefonas turės pateikti suderinamą formatą. Vienu metu apdorojami iki 2 įkėlimų. Vienam IP iki 20 įkėlimų per minutę, bendrai 180 užklausų per minutę. Automatinio bendros disko vietos limito nėra.
 
@@ -77,4 +70,4 @@ npm run lint
 npm test
 ```
 
-Testai naudoja laikiną aplanką ir imituoja tik žetono tikrinimą; tikrų Firebase paskyrų, tunelio ar Firestore neliečia. Tikras prisijungimas ir telefono failo įkėlimas dar turi būti išbandyti prijungus programėlę.
+Testai naudoja laikiną aplanką ir imituoja tik žetono tikrinimą; tikrų Firebase paskyrų, tunelio ar Firestore neliečia. Tikras įkėlimas ir nuotraukų peržiūra patikrinti dviem telefonais.

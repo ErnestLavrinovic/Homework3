@@ -1,9 +1,10 @@
-﻿import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { subscribeToAuthorName } from '../services/profiles';
 import { styles } from '../styles/styles';
 import { useTheme } from '../contexts/ThemeContext';
 import type { Listing } from '../types/Listing';
+import { useImageServer } from '../contexts/ImageServerContext';
 
 interface Props {
     ad: Listing;
@@ -15,6 +16,7 @@ export default function AdCard({ ad, onPress }: Props) {
     const [authorName, setAuthorName] = useState<string | null>(null);
     const [isAuthorLoading, setIsAuthorLoading] = useState(true);
     const [authorError, setAuthorError] = useState('');
+    const { baseUrl } = useImageServer();
 
     useEffect(() => {
         setAuthorName(null);
@@ -40,7 +42,7 @@ export default function AdCard({ ad, onPress }: Props) {
         <Pressable style={[styles.adCard, { backgroundColor: colors.surface }]} onPress={onPress}>
             {ad.images.length > 0 && (
                 <Image
-                    source={{ uri: ad.images[0] }}
+                    source={baseUrl ? { uri: `${baseUrl}${ad.images[0]}` } : undefined}
                     style={styles.adImage}
                 />
             )}

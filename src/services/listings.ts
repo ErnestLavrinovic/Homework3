@@ -43,7 +43,8 @@ function validateListing(
 
 export async function createListing(
     values: ListingFormValues,
-    photos: ImagePickerAsset[]
+    photos: ImagePickerAsset[],
+    serverUrl: string
 ): Promise<string> {
     const user = auth.currentUser;
 
@@ -63,7 +64,7 @@ export async function createListing(
                 throw new Error('Prisijungimo sesija pasikeitė.');
             }
 
-            const uploadedImage = await uploadImage(photo);
+            const uploadedImage = await uploadImage(photo, serverUrl);
             uploadedImages.push(uploadedImage);
         }
 
@@ -76,12 +77,12 @@ export async function createListing(
             description,
             price,
             category: values.category,
-            images: uploadedImages.map(image => image.url),
+            images: uploadedImages.map(image => image.path),
             authorId: user.uid,
         });
     } catch (error) {
         const cleanupResults = await Promise.allSettled(
-            uploadedImages.map(image => deleteUploadedImage(image))
+            uploadedImages.map(image => deleteUploadedImage(image, serverUrl))
         );
 
         const cleanupFailed = cleanupResults.some(
@@ -170,7 +171,8 @@ export async function updateListing(
     adId: string,
     values: ListingFormValues,
     existingImages: string[],
-    photos: ImagePickerAsset[]
+    photos: ImagePickerAsset[],
+    serverUrl: string
 ): Promise<void> {
     const user = auth.currentUser;
 
@@ -200,8 +202,8 @@ export async function updateListing(
             throw new Error('Prisijungimo sesija pasikeitė.');
         }
 
-        const uploadedImage = await uploadImage(photo);
-        images.push(uploadedImage.url);
+        const uploadedImage = await uploadImage(photo, serverUrl);
+        images.push(uploadedImage.path);
     }
 
     if (auth.currentUser?.uid !== user.uid) {

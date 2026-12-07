@@ -1,16 +1,17 @@
-﻿import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { createListing, getListing, updateListing } from '../services/listings';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { useRef, useState, useEffect } from 'react';
-import { ScrollView, Text, TextInput, View, Pressable, Alert, Image, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { ScrollView, Text, TextInput, View, Pressable, Alert, Image, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import type { ListingFormValues } from '../types/Listing';
 import type { AdCategory } from '../types/Ad';
 import { useTheme } from '../contexts/ThemeContext';
 import { styles } from '../styles/styles';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../contexts/AuthContext';
+import { useImageServer } from '../contexts/ImageServerContext';
 
 const categories: { value: AdCategory; label: string }[] = [
     { value: 'tables', label: 'Stalai' },
@@ -24,6 +25,7 @@ export default function ListingFormScreen({ navigation, route }: Props) {
     const adId = route.params?.adId;
     const isEditing = Boolean(adId);
     const { colors } = useTheme();
+    const { baseUrl } = useImageServer();
     const insets = useSafeAreaInsets();
     const headerHeight = useHeaderHeight();
     const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
@@ -150,6 +152,11 @@ export default function ListingFormScreen({ navigation, route }: Props) {
     async function handleSave() {
         if (savingRef.current) return;
 
+        if (!baseUrl) {
+            setSaveError('Nuotraukų serverio adresas nepasiekiamas.');
+            return;
+        }
+
         savingRef.current = true;
         setIsSaving(true);
         setSaveError('');
@@ -160,10 +167,11 @@ export default function ListingFormScreen({ navigation, route }: Props) {
                     adId,
                     values,
                     [...existingImages],
-                    [...photos]
+                    [...photos],
+                    baseUrl
                 );
             } else {
-                await createListing(values, [...photos]);
+                await createListing(values, [...photos], baseUrl);
             }
 
             Alert.alert(
@@ -314,7 +322,7 @@ export default function ListingFormScreen({ navigation, route }: Props) {
                         {existingImages.map((url, index) => (
                             <View key={`${url}-${index}`} style={styles.photoItem}>
                                 <Image
-                                    source={{ uri: url }}
+                                    source={baseUrl ? { uri: `${baseUrl}${url}` } : undefined}
                                     style={styles.photoThumbnail}
                                 />
 
